@@ -193,6 +193,7 @@ When running in CI, the dev environment is **not** pre-configured. Dependencies 
 - **Before running tests, builds, lint, type checks, or DB operations**, run: `bash packages/twenty-utils/setup-dev-env.sh`
 - **Skip the setup script** for tasks that only read code — architecture questions, code review, documentation, etc.
 - The script is idempotent and safe to run multiple times.
+- **After making code changes**, always create a PR using `gh pr create`. Do not just commit to a branch — the PR is the deliverable.
 
 ## Important Files
 - `nx.json` - Nx workspace configuration with task definitions
