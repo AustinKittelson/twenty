@@ -11,6 +11,7 @@ import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twent
 import { GoogleOAuth2ClientManagerService } from 'src/modules/connected-account/oauth2-client-manager/drivers/google/google-oauth2-client-manager.service';
 import { MicrosoftOAuth2ClientManagerService } from 'src/modules/connected-account/oauth2-client-manager/drivers/microsoft/microsoft-oauth2-client-manager.service';
 import { OAuth2ClientManagerService } from 'src/modules/connected-account/oauth2-client-manager/services/oauth2-client-manager.service';
+import { MessageTextExtractorService } from 'src/modules/messaging/common/services/message-text-extractor.service';
 import {
   microsoftGraphBatchWithHtmlMessagesResponse,
   microsoftGraphBatchWithTwoMessagesResponse,
@@ -35,6 +36,7 @@ describe('Microsoft get messages service', () => {
         GoogleOAuth2ClientManagerService,
         MicrosoftOAuth2ClientManagerService,
         MicrosoftFetchByBatchService,
+        MessageTextExtractorService,
         ConfigService,
         {
           provide: TwentyConfigService,
@@ -155,7 +157,7 @@ describe('Microsoft get messages service', () => {
     });
   });
 
-  it('Should set empty text for html responses', () => {
+  it('Should extract text from html responses (stripping reply/forward markers)', () => {
     const batchResponses: MicrosoftGraphBatchResponse[] =
       microsoftGraphBatchWithHtmlMessagesResponse;
     const connectedAccount = {
@@ -178,7 +180,7 @@ describe('Microsoft get messages service', () => {
       externalId: responseExample.body.id,
       subject: responseExample.body.subject,
       receivedAt: new Date(responseExample.body.receivedDateTime),
-      text: '',
+      text: 'Hello from FedEx\n\nYour package has been delivered.',
       headerMessageId: responseExample.body.internetMessageId,
       messageThreadExternalId: responseExample.body.conversationId,
       direction: 'OUTGOING',
