@@ -6,6 +6,7 @@ import { MessageParticipantRole } from 'twenty-shared/types';
 
 import { type ConnectedAccountWorkspaceEntity } from 'src/modules/connected-account/standard-objects/connected-account.workspace-entity';
 import { MessageDirection } from 'src/modules/messaging/common/enums/message-direction.enum';
+import { MessageTextExtractorService } from 'src/modules/messaging/common/services/message-text-extractor.service';
 import { computeMessageDirection } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/compute-message-direction.util';
 import { MicrosoftImportDriverException } from 'src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception';
 import { type MicrosoftGraphBatchResponse } from 'src/modules/messaging/message-import-manager/drivers/microsoft/services/microsoft-get-messages.interface';
@@ -33,6 +34,7 @@ export class MicrosoftGetMessagesService {
   constructor(
     private readonly microsoftFetchByBatchService: MicrosoftFetchByBatchService,
     private readonly microsoftMessagesImportErrorHandler: MicrosoftMessagesImportErrorHandler,
+    private readonly messageTextExtractorService: MessageTextExtractorService,
   ) {}
 
   async getMessages(
@@ -135,12 +137,23 @@ export class MicrosoftGetMessagesService {
           : []),
       ];
 
+      const bodyContent =
+        response.body?.contentType === 'text'
+          ? { text: response.body?.content }
+          : response.body?.contentType === 'html'
+            ? { html: response.body?.content }
+            : {};
+
+      const extractedText =
+        this.messageTextExtractorService.extractTextWithoutReplyQuotations(
+          bodyContent,
+        );
+
       return {
         externalId: response.id,
         subject: response.subject || '',
         receivedAt: new Date(response.receivedDateTime),
-        text:
-          response.body?.contentType === 'text' ? response.body?.content : '',
+        text: extractedText,
         headerMessageId: response.internetMessageId,
         messageThreadExternalId: response.conversationId,
         direction: response.from

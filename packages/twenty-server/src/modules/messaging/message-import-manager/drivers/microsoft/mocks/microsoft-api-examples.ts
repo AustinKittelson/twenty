@@ -218,7 +218,7 @@ export const microsoftGraphBatchWithHtmlMessagesResponse = [
           body: {
             contentType: 'html',
             content:
-              '<html><head>\r\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head><body><div dir="ltr"><div dir="ltr"><div dir="ltr"><br></div></div><div id="divRplyFwdMsg" dir="ltr"><div>&nbsp;</div></div><div dir="ltr"><div class="x_elementToProof" style="font-family:Calibri,Helvetica,sans-serif; font-size:12pt; color:rgb(0,0,0)">test 4</div></div></div></body></html>',
+              '<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head><body><div>Hello from FedEx</div><p>Your package has been delivered.</p></body></html>',
           },
           sender: {
             emailAddress: {

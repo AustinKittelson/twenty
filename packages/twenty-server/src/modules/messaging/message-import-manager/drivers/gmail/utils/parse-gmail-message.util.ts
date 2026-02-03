@@ -25,8 +25,7 @@ export const parseGmailMessage = (message: gmail_v1.Schema$Message) => {
   assert(historyId, 'History-ID is missing');
   assert(internalDate, 'Internal date is missing');
 
-  const bodyData = getBodyData(message);
-  const text = bodyData ? Buffer.from(bodyData, 'base64').toString() : '';
+  const bodyContent = getBodyData(message);
 
   const attachments = getAttachmentData(message);
 
@@ -44,7 +43,7 @@ export const parseGmailMessage = (message: gmail_v1.Schema$Message) => {
     to: rawTo ? safeParseEmailAddressAddress(rawTo) : undefined,
     cc: rawCc ? safeParseEmailAddressAddress(rawCc) : undefined,
     bcc: rawBcc ? safeParseEmailAddressAddress(rawBcc) : undefined,
-    text,
+    bodyContent,
     attachments,
     labelIds,
   };

@@ -5,10 +5,10 @@ import { Address, type Email as ParsedMail } from 'postal-mime';
 import { MessageParticipantRole } from 'twenty-shared/types';
 
 import { type ConnectedAccountWorkspaceEntity } from 'src/modules/connected-account/standard-objects/connected-account.workspace-entity';
+import { MessageTextExtractorService } from 'src/modules/messaging/common/services/message-text-extractor.service';
 import { computeMessageDirection } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/compute-message-direction.util';
 import { ImapClientProvider } from 'src/modules/messaging/message-import-manager/drivers/imap/providers/imap-client.provider';
 import { ImapMessageParserService } from 'src/modules/messaging/message-import-manager/drivers/imap/services/imap-message-parser.service';
-import { ImapMessageTextExtractorService } from 'src/modules/messaging/message-import-manager/drivers/imap/services/imap-message-text-extractor.service';
 import { ImapMessagesImportErrorHandler } from 'src/modules/messaging/message-import-manager/drivers/imap/services/imap-messages-import-error-handler.service';
 import { parseMessageId } from 'src/modules/messaging/message-import-manager/drivers/imap/utils/parse-message-id.util';
 import { type EmailAddress } from 'src/modules/messaging/message-import-manager/types/email-address';
@@ -28,7 +28,7 @@ export class ImapGetMessagesService {
   constructor(
     private readonly imapClientProvider: ImapClientProvider,
     private readonly messageParser: ImapMessageParserService,
-    private readonly textExtractor: ImapMessageTextExtractorService,
+    private readonly textExtractor: MessageTextExtractorService,
     private readonly errorHandler: ImapMessagesImportErrorHandler,
   ) {}
 
@@ -166,7 +166,10 @@ export class ImapGetMessagesService {
     const senderAddress = fromAddresses[0]?.address ?? '';
 
     const text = sanitizeString(
-      this.textExtractor.extractTextWithoutReplyQuotations(parsed),
+      this.textExtractor.extractTextWithoutReplyQuotations({
+        text: parsed.text,
+        html: parsed.html,
+      }),
     );
 
     return {

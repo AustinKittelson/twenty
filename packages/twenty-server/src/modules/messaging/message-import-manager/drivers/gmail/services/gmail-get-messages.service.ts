@@ -5,6 +5,7 @@ import { type gmail_v1 as gmailV1 } from 'googleapis';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ConnectedAccountWorkspaceEntity } from 'src/modules/connected-account/standard-objects/connected-account.workspace-entity';
+import { MessageTextExtractorService } from 'src/modules/messaging/common/services/message-text-extractor.service';
 import { type MessageChannelWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel.workspace-entity';
 import {
   MessageImportDriverException,
@@ -21,6 +22,7 @@ export class GmailGetMessagesService {
   constructor(
     private readonly fetchByBatchesService: GmailFetchByBatchService,
     private readonly gmailMessagesImportErrorHandler: GmailMessagesImportErrorHandler,
+    private readonly messageTextExtractorService: MessageTextExtractorService,
   ) {}
 
   async getMessages(
@@ -89,6 +91,10 @@ export class GmailGetMessagesService {
       return parseAndFormatGmailMessage(
         response as gmailV1.Schema$Message,
         connectedAccount,
+        (content) =>
+          this.messageTextExtractorService.extractTextWithoutReplyQuotations(
+            content,
+          ),
       );
     });
 

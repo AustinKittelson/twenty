@@ -5,10 +5,14 @@ import { convert } from 'html-to-text';
 import { JSDOM } from 'jsdom';
 import * as planer from 'planer';
 import { safeDecodeURIComponent } from 'twenty-shared/utils';
-import { type Email as ParsedEmail } from 'postal-mime';
+
+export type MessageBodyContent = {
+  text?: string;
+  html?: string;
+};
 
 @Injectable()
-export class ImapMessageTextExtractorService {
+export class MessageTextExtractorService {
   private readonly jsdomInstance: JSDOM;
   private readonly purify: ReturnType<typeof createDOMPurify>;
 
@@ -17,15 +21,15 @@ export class ImapMessageTextExtractorService {
     this.purify = createDOMPurify(this.jsdomInstance.window);
   }
 
-  extractTextWithoutReplyQuotations(parsed: ParsedEmail): string {
-    if (parsed.text) {
-      const extractedText = planer.extractFrom(parsed.text, 'text/plain');
+  extractTextWithoutReplyQuotations(content: MessageBodyContent): string {
+    if (content.text) {
+      const extractedText = planer.extractFrom(content.text, 'text/plain');
 
       return safeDecodeURIComponent(extractedText);
     }
 
-    if (parsed.html) {
-      const sanitizedHtml = this.purify.sanitize(parsed.html);
+    if (content.html) {
+      const sanitizedHtml = this.purify.sanitize(content.html);
 
       const cleanedHtml = planer.extractFromHtml(
         sanitizedHtml,

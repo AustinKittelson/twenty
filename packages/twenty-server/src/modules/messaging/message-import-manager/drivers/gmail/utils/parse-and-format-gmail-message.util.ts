@@ -1,13 +1,15 @@
 import { type gmail_v1 as gmailV1 } from 'googleapis';
-import planer from 'planer';
 import { MessageParticipantRole } from 'twenty-shared/types';
 
 import { type ConnectedAccountWorkspaceEntity } from 'src/modules/connected-account/standard-objects/connected-account.workspace-entity';
+import { type MessageBodyContent } from 'src/modules/messaging/common/services/message-text-extractor.service';
 import { computeMessageDirection } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/compute-message-direction.util';
 import { parseGmailMessage } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/parse-gmail-message.util';
 import { type MessageWithParticipants } from 'src/modules/messaging/message-import-manager/types/message';
 import { formatAddressObjectAsParticipants } from 'src/modules/messaging/message-import-manager/utils/format-address-object-as-participants.util';
 import { sanitizeString } from 'src/modules/messaging/message-import-manager/utils/sanitize-string.util';
+
+export type TextExtractorFunction = (content: MessageBodyContent) => string;
 
 export const parseAndFormatGmailMessage = (
   message: gmailV1.Schema$Message,
@@ -15,6 +17,7 @@ export const parseAndFormatGmailMessage = (
     ConnectedAccountWorkspaceEntity,
     'handle' | 'handleAliases'
   >,
+  extractText: TextExtractorFunction,
 ): MessageWithParticipants | null => {
   const {
     id,
@@ -26,7 +29,7 @@ export const parseAndFormatGmailMessage = (
     cc,
     bcc,
     headerMessageId,
-    text,
+    bodyContent,
     attachments,
     deliveredTo,
     labelIds,
@@ -70,9 +73,7 @@ export const parseAndFormatGmailMessage = (
       : []),
   ];
 
-  const textWithoutReplyQuotations = text
-    ? planer.extractFrom(text, 'text/plain')
-    : '';
+  const textWithoutReplyQuotations = extractText(bodyContent);
 
   return {
     externalId: id,
