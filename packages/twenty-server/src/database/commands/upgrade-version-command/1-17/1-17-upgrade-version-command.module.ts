@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { DeleteFileRecordsCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-delete-all-files.command';
+import { CleanupFileRecordsCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-cleanup-file-records.command';
 import { IdentifyWebhookMetadataCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-identify-webhook-metadata.command';
 import { MakeWebhookUniversalIdentifierAndApplicationIdNotNullableMigrationCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-make-webhook-universal-identifier-and-application-id-not-nullable-migration.command';
 import { MigrateAttachmentToMorphRelationsCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-migrate-attachment-to-morph-relations.command';
@@ -9,6 +9,7 @@ import { MigrateSendEmailRecipientsCommand } from 'src/database/commands/upgrade
 import { MigrateWorkflowCodeStepsCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-migrate-workflow-code-steps.command';
 import { SeedWorkflowV1_16Command } from 'src/database/commands/upgrade-version-command/1-17/1-17-seed-workflow-v1-16.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
+import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { FeatureFlagEntity } from 'src/engine/core-modules/feature-flag/feature-flag.entity';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { FileStorageModule } from 'src/engine/core-modules/file-storage/file-storage.module';
@@ -41,6 +42,7 @@ import { AttachmentWorkspaceEntity } from 'src/modules/attachment/standard-objec
       WebhookEntity,
       FileEntity,
       LogicFunctionEntity,
+      ApplicationEntity,
     ]),
     DataSourceModule,
     WorkspaceCacheStorageModule,
@@ -60,7 +62,7 @@ import { AttachmentWorkspaceEntity } from 'src/modules/attachment/standard-objec
     MigrateAttachmentToMorphRelationsCommand,
     IdentifyWebhookMetadataCommand,
     MakeWebhookUniversalIdentifierAndApplicationIdNotNullableMigrationCommand,
-    DeleteFileRecordsCommand,
+    CleanupFileRecordsCommand,
     MigrateSendEmailRecipientsCommand,
     MigrateWorkflowCodeStepsCommand,
     SeedWorkflowV1_16Command,
@@ -69,7 +71,7 @@ import { AttachmentWorkspaceEntity } from 'src/modules/attachment/standard-objec
     MigrateAttachmentToMorphRelationsCommand,
     IdentifyWebhookMetadataCommand,
     MakeWebhookUniversalIdentifierAndApplicationIdNotNullableMigrationCommand,
-    DeleteFileRecordsCommand,
+    CleanupFileRecordsCommand,
     MigrateSendEmailRecipientsCommand,
     MigrateWorkflowCodeStepsCommand,
     SeedWorkflowV1_16Command,

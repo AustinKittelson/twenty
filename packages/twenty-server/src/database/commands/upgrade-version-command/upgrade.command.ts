@@ -9,7 +9,7 @@ import {
   UpgradeCommandRunner,
   type VersionCommands,
 } from 'src/database/commands/command-runners/upgrade.command-runner';
-import { DeleteFileRecordsCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-delete-all-files.command';
+import { CleanupFileRecordsCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-cleanup-file-records.command';
 import { IdentifyWebhookMetadataCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-identify-webhook-metadata.command';
 import { MakeWebhookUniversalIdentifierAndApplicationIdNotNullableMigrationCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-make-webhook-universal-identifier-and-application-id-not-nullable-migration.command';
 import { MigrateAttachmentToMorphRelationsCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-migrate-attachment-to-morph-relations.command';
@@ -34,7 +34,7 @@ export class UpgradeCommand extends UpgradeCommandRunner {
     protected readonly dataSourceService: DataSourceService,
 
     // 1.17 Commands
-    protected readonly deleteFileRecordsCommand: DeleteFileRecordsCommand,
+    protected readonly cleanupFileRecordsCommand: CleanupFileRecordsCommand,
     protected readonly migrateAttachmentToMorphRelationsCommand: MigrateAttachmentToMorphRelationsCommand,
     protected readonly identifyWebhookMetadataCommand: IdentifyWebhookMetadataCommand,
     protected readonly makeWebhookUniversalIdentifierAndApplicationIdNotNullableMigrationCommand: MakeWebhookUniversalIdentifierAndApplicationIdNotNullableMigrationCommand,
@@ -47,8 +47,7 @@ export class UpgradeCommand extends UpgradeCommandRunner {
       dataSourceService,
     );
 
-    // Note: Required empty commands array to allow retrieving previous version
-    const commands_1160: VersionCommands = [];
+    const commands_1160: VersionCommands = [this.cleanupFileRecordsCommand];
 
     const commands_1170: VersionCommands = [
       this.migrateAttachmentToMorphRelationsCommand,
@@ -56,7 +55,7 @@ export class UpgradeCommand extends UpgradeCommandRunner {
       this
         .makeWebhookUniversalIdentifierAndApplicationIdNotNullableMigrationCommand,
       this.migrateWorkflowCodeStepsCommand,
-      this.deleteFileRecordsCommand,
+      this.cleanupFileRecordsCommand,
     ];
 
     this.allCommands = {
