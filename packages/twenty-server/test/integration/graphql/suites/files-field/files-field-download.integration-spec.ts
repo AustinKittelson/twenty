@@ -9,8 +9,8 @@ import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object
 import { FieldMetadataType } from 'twenty-shared/types';
 
 const uploadWorkspaceFieldFileMutation = gql`
-  mutation UploadFilesFieldFile($file: Upload!) {
-    uploadFilesFieldFile(file: $file) {
+  mutation UploadFilesFieldFile($file: Upload!, $fieldMetadataId: String!) {
+    uploadFilesFieldFile(file: $file, fieldMetadataId: $fieldMetadataId) {
       id
       path
       size
@@ -59,33 +59,6 @@ type UploadedFile = {
   content: string;
 };
 
-const uploadFile = async (
-  filename: string,
-  content: string,
-  contentType: string,
-): Promise<UploadedFile> => {
-  const response = await makeGraphqlAPIRequestWithFileUpload(
-    {
-      query: uploadWorkspaceFieldFileMutation,
-      variables: { file: null },
-    },
-    {
-      field: 'file',
-      buffer: Buffer.from(content),
-      filename,
-      contentType,
-    },
-  );
-
-  expect(response.body.errors).toBeUndefined();
-
-  return {
-    id: response.body.data.uploadFilesFieldFile.id,
-    contentType,
-    content,
-  };
-};
-
 const deleteFile = async (fileId: string): Promise<void> => {
   await makeGraphqlAPIRequest({
     query: deleteFileMutation,
@@ -95,7 +68,35 @@ const deleteFile = async (fileId: string): Promise<void> => {
 
 describe('files-field.controller - GET /files-field/:id', () => {
   let createdObjectMetadataId = '';
+  let createdFieldMetadataId = '';
   let uploadedFiles: UploadedFile[] = [];
+
+  const uploadFile = async (
+    filename: string,
+    content: string,
+    contentType: string,
+  ): Promise<UploadedFile> => {
+    const response = await makeGraphqlAPIRequestWithFileUpload(
+      {
+        query: uploadWorkspaceFieldFileMutation,
+        variables: { file: null, fieldMetadataId: createdFieldMetadataId },
+      },
+      {
+        field: 'file',
+        buffer: Buffer.from(content),
+        filename,
+        contentType,
+      },
+    );
+
+    expect(response.body.errors).toBeUndefined();
+
+    return {
+      id: response.body.data.uploadFilesFieldFile.id,
+      contentType,
+      content,
+    };
+  };
 
   beforeAll(async () => {
     jest.useRealTimers();
@@ -116,7 +117,9 @@ describe('files-field.controller - GET /files-field/:id', () => {
 
     createdObjectMetadataId = objectMetadataId;
 
-    await createOneFieldMetadata({
+    const {
+      data: { createOneField: createdFieldMetadata },
+    } = await createOneFieldMetadata({
       input: {
         name: 'filesField',
         label: 'Files Field',
@@ -131,6 +134,8 @@ describe('files-field.controller - GET /files-field/:id', () => {
         type
       `,
     });
+
+    createdFieldMetadataId = createdFieldMetadata.id;
   });
 
   afterEach(async () => {

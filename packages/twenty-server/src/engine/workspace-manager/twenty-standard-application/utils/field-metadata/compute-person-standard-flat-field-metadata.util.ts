@@ -229,6 +229,26 @@ export const buildPersonStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
+  avatarFile: createStandardFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      fieldName: 'avatarFile',
+      type: FieldMetadataType.FILES,
+      label: 'Avatar',
+      description: "Contact's avatar",
+      icon: 'IconFileUpload',
+      isNullable: true,
+      settings: {
+        maxNumberOfValues: 1,
+      },
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
+  //deprecated
   avatarUrl: createStandardFieldFlatMetadata({
     objectName,
     workspaceId,

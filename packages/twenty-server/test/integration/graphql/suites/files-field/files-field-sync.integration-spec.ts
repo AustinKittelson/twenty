@@ -8,8 +8,8 @@ import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object
 import { FieldMetadataType } from 'twenty-shared/types';
 
 const uploadWorkspaceFieldFileMutation = gql`
-  mutation UploadFilesFieldFile($file: Upload!) {
-    uploadFilesFieldFile(file: $file) {
+  mutation UploadFilesFieldFile($file: Upload!, $fieldMetadataId: String!) {
+    uploadFilesFieldFile(file: $file, fieldMetadataId: $fieldMetadataId) {
       id
       path
       size
@@ -75,32 +75,6 @@ type UploadedFile = {
   contentType: string;
 };
 
-const uploadFile = async (
-  filename: string,
-  content: string,
-  contentType: string,
-): Promise<UploadedFile> => {
-  const response = await makeGraphqlAPIRequestWithFileUpload(
-    {
-      query: uploadWorkspaceFieldFileMutation,
-      variables: { file: null },
-    },
-    {
-      field: 'file',
-      buffer: Buffer.from(content),
-      filename,
-      contentType,
-    },
-  );
-
-  expect(response.body.errors).toBeUndefined();
-
-  return {
-    id: response.body.data.uploadFilesFieldFile.id,
-    contentType,
-  };
-};
-
 const deleteFile = async (fileId: string): Promise<void> => {
   await makeGraphqlAPIRequest({
     query: deleteFileMutation,
@@ -110,7 +84,34 @@ const deleteFile = async (fileId: string): Promise<void> => {
 
 describe('fileFieldSync - FILES field <> files sync', () => {
   let createdObjectMetadataId = '';
+  let createdFieldMetadataId = '';
   let uploadedFiles: UploadedFile[] = [];
+
+  const uploadFile = async (
+    filename: string,
+    content: string,
+    contentType: string,
+  ): Promise<UploadedFile> => {
+    const response = await makeGraphqlAPIRequestWithFileUpload(
+      {
+        query: uploadWorkspaceFieldFileMutation,
+        variables: { file: null, fieldMetadataId: createdFieldMetadataId },
+      },
+      {
+        field: 'file',
+        buffer: Buffer.from(content),
+        filename,
+        contentType,
+      },
+    );
+
+    expect(response.body.errors).toBeUndefined();
+
+    return {
+      id: response.body.data.uploadFilesFieldFile.id,
+      contentType,
+    };
+  };
 
   const checkFileExistsInDB = async (fileId: string): Promise<boolean> => {
     const result = await global.testDataSource.query(
@@ -168,7 +169,11 @@ describe('fileFieldSync - FILES field <> files sync', () => {
 
     createdObjectMetadataId = objectMetadataId;
 
-    await createOneFieldMetadata({
+    const {
+      data: {
+        createOneField: { id: fieldMetadataId },
+      },
+    } = await createOneFieldMetadata({
       input: {
         name: 'filesField',
         label: 'Files Field',
@@ -183,6 +188,8 @@ describe('fileFieldSync - FILES field <> files sync', () => {
         type
       `,
     });
+
+    createdFieldMetadataId = fieldMetadataId;
   });
 
   afterEach(async () => {
