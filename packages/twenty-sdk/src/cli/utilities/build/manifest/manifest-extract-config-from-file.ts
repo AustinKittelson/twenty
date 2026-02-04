@@ -63,7 +63,6 @@ const loadModule = async ({
 
   const code = result.outputFiles[0].text;
 
-  console.log('code', code);
   try {
     const codeExecuted = await executeInQuickJS(code);
     console.log(codeExecuted);
