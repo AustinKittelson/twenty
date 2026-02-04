@@ -99,7 +99,7 @@ export class GoogleAPIsAuthController {
       const handle = emails[0].value;
 
       const connectedAccountId =
-        await this.googleAPIsService.refreshGoogleRefreshToken({
+        await this.googleAPIsService.connectGoogleAccount({
           handle,
           workspaceMemberId: workspaceMemberId,
           workspaceId: workspaceId,

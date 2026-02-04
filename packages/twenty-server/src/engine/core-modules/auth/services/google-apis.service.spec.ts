@@ -7,6 +7,7 @@ import { CreateCalendarChannelService } from 'src/engine/core-modules/auth/servi
 import { CreateConnectedAccountService } from 'src/engine/core-modules/auth/services/create-connected-account.service';
 import { CreateMessageChannelService } from 'src/engine/core-modules/auth/services/create-message-channel.service';
 import { GoogleAPIScopesService } from 'src/engine/core-modules/auth/services/google-apis-scopes';
+import { GoogleApisServiceAvailabilityService } from 'src/engine/core-modules/auth/services/google-apis-service-availability.service';
 import { GoogleAPIsService } from 'src/engine/core-modules/auth/services/google-apis.service';
 import { UpdateConnectedAccountOnReconnectService } from 'src/engine/core-modules/auth/services/update-connected-account-on-reconnect.service';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -29,10 +30,12 @@ jest.mock('uuid', () => ({
 }));
 
 describe('GoogleAPIsService', () => {
+  let module: TestingModule;
   let service: GoogleAPIsService;
   let calendarChannelSyncStatusService: CalendarChannelSyncStatusService;
   let messagingChannelSyncStatusService: MessageChannelSyncStatusService;
   let createMessageChannelService: CreateMessageChannelService;
+  let googleApisServiceAvailabilityService: GoogleApisServiceAvailabilityService;
 
   const mockConnectedAccountRepository = {
     findOne: jest.fn(),
@@ -73,7 +76,7 @@ describe('GoogleAPIsService', () => {
   };
 
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
+    module = await Test.createTestingModule({
       providers: [
         GoogleAPIsService,
         {
@@ -115,6 +118,8 @@ describe('GoogleAPIsService', () => {
           provide: CalendarChannelSyncStatusService,
           useValue: {
             resetAndMarkAsCalendarEventListFetchPending: jest.fn(),
+            markAsFailedInsufficientPermissionsAndFlushCalendarEventsToImport:
+              jest.fn(),
           },
         },
         {
@@ -128,9 +133,19 @@ describe('GoogleAPIsService', () => {
           },
         },
         {
+          provide: GoogleApisServiceAvailabilityService,
+          useValue: {
+            checkServicesAvailability: jest.fn().mockResolvedValue({
+              isMessagingAvailable: true,
+              isCalendarAvailable: true,
+            }),
+          },
+        },
+        {
           provide: MessageChannelSyncStatusService,
           useValue: {
             resetAndMarkAsMessagesListFetchPending: jest.fn(),
+            markAsFailed: jest.fn(),
           },
         },
         {
@@ -186,10 +201,14 @@ describe('GoogleAPIsService', () => {
     createMessageChannelService = module.get<CreateMessageChannelService>(
       CreateMessageChannelService,
     );
+    googleApisServiceAvailabilityService =
+      module.get<GoogleApisServiceAvailabilityService>(
+        GoogleApisServiceAvailabilityService,
+      );
   });
 
-  describe('refreshGoogleRefreshToken', () => {
-    it('should reset calendar channels with FAILED_UNKNOWN syncStatus and FAILED syncStage', async () => {
+  describe('connectGoogleAccount', () => {
+    it('should reset channel sync status on reconnect when services are available', async () => {
       mockTwentyConfigService.get.mockImplementation((key) => {
         if (key === 'CALENDAR_PROVIDER_GOOGLE_ENABLED') return true;
         if (key === 'MESSAGING_PROVIDER_GMAIL_ENABLED') return true;
@@ -213,20 +232,29 @@ describe('GoogleAPIsService', () => {
         userId: 'user-id',
       });
 
-      const failedCalendarChannel = {
+      const existingCalendarChannel = {
         id: 'calendar-channel-id',
         connectedAccountId: 'existing-account-id',
         syncStatus: 'FAILED_UNKNOWN',
         syncStage: CalendarChannelSyncStage.FAILED,
       };
 
+      const existingMessageChannel = {
+        id: 'message-channel-id',
+        connectedAccountId: 'existing-account-id',
+        syncStatus: 'FAILED_UNKNOWN',
+        syncStage: 'FAILED',
+      };
+
       mockCalendarChannelRepository.find.mockResolvedValue([
-        failedCalendarChannel,
+        existingCalendarChannel,
       ]);
 
-      mockMessageChannelRepository.find.mockResolvedValue([]);
+      mockMessageChannelRepository.find.mockResolvedValue([
+        existingMessageChannel,
+      ]);
 
-      await service.refreshGoogleRefreshToken({
+      await service.connectGoogleAccount({
         handle: 'test@example.com',
         workspaceMemberId: 'workspace-member-id',
         workspaceId: 'workspace-id',
@@ -238,15 +266,80 @@ describe('GoogleAPIsService', () => {
 
       expect(
         calendarChannelSyncStatusService.resetAndMarkAsCalendarEventListFetchPending,
-      ).toHaveBeenCalledWith([existingConnectedAccount.id], 'workspace-id');
+      ).toHaveBeenCalledWith(['calendar-channel-id'], 'workspace-id');
 
       expect(
         messagingChannelSyncStatusService.resetAndMarkAsMessagesListFetchPending,
-      ).toHaveBeenCalledWith([existingConnectedAccount.id], 'workspace-id');
+      ).toHaveBeenCalledWith(['message-channel-id'], 'workspace-id');
 
       expect(
         createMessageChannelService.createMessageChannel,
       ).not.toHaveBeenCalled();
+    });
+
+    it('should mark channels as failed when services become unavailable on reconnect', async () => {
+      (
+        googleApisServiceAvailabilityService.checkServicesAvailability as jest.Mock
+      ).mockResolvedValue({
+        isMessagingAvailable: false,
+        isCalendarAvailable: false,
+      });
+
+      const existingConnectedAccount = {
+        id: 'existing-account-id',
+        handle: 'test@example.com',
+        accountOwnerId: 'workspace-member-id',
+        provider: ConnectedAccountProvider.GOOGLE,
+      } as ConnectedAccountWorkspaceEntity;
+
+      mockConnectedAccountRepository.findOne.mockResolvedValue(
+        existingConnectedAccount,
+      );
+
+      mockWorkspaceMemberRepository.findOneOrFail.mockResolvedValue({
+        id: 'workspace-member-id',
+        userId: 'user-id',
+      });
+
+      const existingMessageChannel = {
+        id: 'message-channel-id',
+        connectedAccountId: 'existing-account-id',
+      };
+
+      const existingCalendarChannel = {
+        id: 'calendar-channel-id',
+        connectedAccountId: 'existing-account-id',
+      };
+
+      mockMessageChannelRepository.find.mockResolvedValue([
+        existingMessageChannel,
+      ]);
+
+      mockCalendarChannelRepository.find.mockResolvedValue([
+        existingCalendarChannel,
+      ]);
+
+      await service.connectGoogleAccount({
+        handle: 'test@example.com',
+        workspaceMemberId: 'workspace-member-id',
+        workspaceId: 'workspace-id',
+        accessToken: 'new-access-token',
+        refreshToken: 'new-refresh-token',
+        calendarVisibility: CalendarChannelVisibility.SHARE_EVERYTHING,
+        messageVisibility: MessageChannelVisibility.SHARE_EVERYTHING,
+      });
+
+      expect(
+        messagingChannelSyncStatusService.markAsFailed,
+      ).toHaveBeenCalledWith(
+        ['message-channel-id'],
+        'workspace-id',
+        'FAILED_INSUFFICIENT_PERMISSIONS',
+      );
+
+      expect(
+        calendarChannelSyncStatusService.markAsFailedInsufficientPermissionsAndFlushCalendarEventsToImport,
+      ).toHaveBeenCalledWith(['calendar-channel-id'], 'workspace-id');
     });
   });
 });
