@@ -1,10 +1,10 @@
-import path from 'path';
+import { type ValidationResult } from '@/sdk';
+import * as esbuild from 'esbuild';
 import * as fs from 'fs-extra';
 import { createRequire } from 'module';
-import * as esbuild from 'esbuild';
-import os from 'os';
+import path from 'path';
+import { getQuickJS } from 'quickjs-emscripten';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
-import { type ValidationResult } from '@/sdk';
 
 export const extractManifestFromFile = async <T>({
   filePath,
@@ -40,15 +40,20 @@ const loadModule = async ({
     // React not installed in app, will be bundled if used
   }
 
+  const appNodeModulesPath = path.join(appPath, 'node_modules');
+
   const result = await esbuild.build({
     entryPoints: [filePath],
     bundle: true,
     write: false,
-    format: 'cjs',
-    platform: 'node',
-    target: 'node18',
+    format: 'iife',
+    globalName: '__TWENTY_MANIFEST_MODULE__',
+    platform: 'neutral',
+    target: 'es2020',
+    mainFields: ['module', 'main'],
     jsx: 'automatic',
     tsconfig: hasTsconfig ? tsconfigPath : undefined,
+    nodePaths: [appNodeModulesPath],
     alias: {
       ...(reactPath && { react: reactPath }),
       ...(reactDomPath && { 'react-dom': reactDomPath }),
@@ -58,15 +63,72 @@ const loadModule = async ({
 
   const code = result.outputFiles[0].text;
 
-  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'twenty-manifest-'));
-  const tempFile = path.join(tempDir, 'module.cjs');
+  console.log('code', code);
+  try {
+    const codeExecuted = await executeInQuickJS(code);
+    console.log(codeExecuted);
+    return codeExecuted;
+  } catch (error) {
+    console.log('o')
+    console.error(error);
+    console.log('a')
+    throw error;
+  }
+};
+
+const executeInQuickJS = async (
+  code: string,
+): Promise<Record<string, unknown>> => {
+  const QuickJS = await getQuickJS();
+  const vm = QuickJS.newContext();
 
   try {
-    await fs.writeFile(tempFile, code);
+    // Polyfill globals needed by React and common libraries
+    const polyfills = `
+      globalThis.process = {
+        env: {
+          NODE_ENV: 'production'
+        }
+      };
+      globalThis.crypto = {
+        getRandomValues: function(array) {
+          for (let i = 0; i < array.length; i++) {
+            array[i] = Math.floor(Math.random() * 256);
+          }
+          return array;
+        }
+      };
+    `;
 
-    return require(tempFile) as Record<string, unknown>;
+    const polyfillResult = vm.evalCode(polyfills);
+
+    if (polyfillResult.error) {
+      polyfillResult.error.dispose();
+    } else {
+      polyfillResult.value.dispose();
+    }
+
+    // Execute the bundled IIFE code which assigns to __TWENTY_MANIFEST_MODULE__
+    const evalResult = vm.evalCode(code);
+
+    if (evalResult.error) {
+      const error = vm.dump(evalResult.error);
+
+      evalResult.error.dispose();
+      throw new Error(`QuickJS execution error: ${JSON.stringify(error)}`);
+    }
+
+    evalResult.value.dispose();
+
+    // Extract the module from the global
+    const moduleHandle = vm.getProp(vm.global, '__TWENTY_MANIFEST_MODULE__');
+    const module = vm.dump(moduleHandle) as Record<string, unknown>;
+
+    moduleHandle.dispose();
+
+    return module;
   } finally {
-    await fs.remove(tempDir);
+    vm.dispose();
   }
 };
 
