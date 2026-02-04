@@ -50,6 +50,8 @@ export class ImapSmtpCaldavService {
         `IMAP connection successful. Found ${mailboxes.length} mailboxes.`,
       );
 
+      await this.validateUidValiditySupport(client);
+
       return true;
     } catch (error) {
       this.logger.error(
@@ -82,6 +84,27 @@ export class ImapSmtpCaldavService {
       if (client.authenticated) {
         await client.logout();
       }
+    }
+  }
+
+  private async validateUidValiditySupport(client: ImapFlow): Promise<void> {
+    const lock = await client.getMailboxLock('INBOX');
+
+    try {
+      const mailbox = client.mailbox;
+
+      if (!mailbox || typeof mailbox === 'boolean' || !mailbox.uidValidity) {
+        throw new UserInputError(
+          'IMAP server does not return UIDVALIDITY (RFC 3501)',
+          {
+            userFriendlyMessage: msg`Your email server does not support required sync features. Please use a modern IMAP provider.`,
+          },
+        );
+      }
+
+      this.logger.log(`IMAP UIDVALIDITY for INBOX: ${mailbox.uidValidity}`);
+    } finally {
+      lock.release();
     }
   }
 
