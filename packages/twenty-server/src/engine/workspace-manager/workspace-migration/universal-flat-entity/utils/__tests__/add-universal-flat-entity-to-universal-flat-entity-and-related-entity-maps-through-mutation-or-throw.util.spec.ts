@@ -150,7 +150,6 @@ describe('addUniversalFlatEntityToUniversalFlatEntityAndRelatedEntityMapsThrough
       },
     );
 
-    // Verify view was added
     expect(
       findFlatEntityByUniversalIdentifier({
         universalIdentifier: viewUniversalIdentifier,
@@ -161,7 +160,6 @@ describe('addUniversalFlatEntityToUniversalFlatEntityAndRelatedEntityMapsThrough
       universalIdentifier: viewUniversalIdentifier,
     });
 
-    // Verify objectMetadata's viewUniversalIdentifiers was updated
     const updatedObjectMetadata = findFlatEntityByUniversalIdentifier({
       universalIdentifier: objectMetadataUniversalIdentifier,
       flatEntityMaps:
@@ -172,7 +170,6 @@ describe('addUniversalFlatEntityToUniversalFlatEntityAndRelatedEntityMapsThrough
       viewUniversalIdentifiers: [viewUniversalIdentifier],
     });
 
-    // Verify fieldMetadata's calendarViewUniversalIdentifiers was updated
     const updatedFieldMetadata = findFlatEntityByUniversalIdentifier({
       universalIdentifier: fieldMetadataUniversalIdentifier,
       flatEntityMaps:
