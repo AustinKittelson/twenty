@@ -5,6 +5,7 @@ import { BackfillApplicationPackageFilesCommand } from 'src/database/commands/up
 import { DeleteFileRecordsCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-delete-all-files.command';
 import { IdentifyWebhookMetadataCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-identify-webhook-metadata.command';
 import { MakeWebhookUniversalIdentifierAndApplicationIdNotNullableMigrationCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-make-webhook-universal-identifier-and-application-id-not-nullable-migration.command';
+import { MigrateAttachmentFilesCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-migrate-attachment-files.command';
 import { MigrateAttachmentToMorphRelationsCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-migrate-attachment-to-morph-relations.command';
 import { MigrateNoteTargetToMorphRelationsCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-migrate-note-target-to-morph-relations.command';
 import { MigrateSendEmailRecipientsCommand } from 'src/database/commands/upgrade-version-command/1-17/1-17-migrate-send-email-recipients.command';
@@ -16,6 +17,7 @@ import { ApplicationModule } from 'src/engine/core-modules/application/applicati
 import { FeatureFlagEntity } from 'src/engine/core-modules/feature-flag/feature-flag.entity';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { FileStorageModule } from 'src/engine/core-modules/file-storage/file-storage.module';
+import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { RecordPositionModule } from 'src/engine/core-modules/record-position/record-position.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -47,6 +49,7 @@ import { TaskTargetWorkspaceEntity } from 'src/modules/task/standard-objects/tas
       NoteTargetWorkspaceEntity,
       TaskTargetWorkspaceEntity,
       FileEntity,
+      ApplicationEntity,
       LogicFunctionEntity,
     ]),
     DataSourceModule,
@@ -64,6 +67,7 @@ import { TaskTargetWorkspaceEntity } from 'src/modules/task/standard-objects/tas
   ],
   providers: [
     MigrateAttachmentToMorphRelationsCommand,
+    MigrateAttachmentFilesCommand,
     MigrateNoteTargetToMorphRelationsCommand,
     MigrateTaskTargetToMorphRelationsCommand,
     IdentifyWebhookMetadataCommand,
@@ -77,6 +81,7 @@ import { TaskTargetWorkspaceEntity } from 'src/modules/task/standard-objects/tas
   ],
   exports: [
     MigrateAttachmentToMorphRelationsCommand,
+    MigrateAttachmentFilesCommand,
     MigrateNoteTargetToMorphRelationsCommand,
     MigrateTaskTargetToMorphRelationsCommand,
     IdentifyWebhookMetadataCommand,
