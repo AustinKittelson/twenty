@@ -13,6 +13,7 @@ import {
   MessageImportDriverExceptionCode,
 } from 'src/modules/messaging/message-import-manager/drivers/exceptions/message-import-driver.exception';
 import { ImapClientProvider } from 'src/modules/messaging/message-import-manager/drivers/imap/providers/imap-client.provider';
+import { ImapFindDraftsFolderService } from 'src/modules/messaging/message-import-manager/drivers/imap/services/imap-find-drafts-folder.service';
 import { SmtpClientProvider } from 'src/modules/messaging/message-import-manager/drivers/smtp/providers/smtp-client.provider';
 import { mimeEncode } from 'src/modules/messaging/message-import-manager/utils/mime-encode.util';
 import { toMicrosoftRecipients } from 'src/modules/messaging/message-import-manager/utils/to-microsoft-recipients.util';
@@ -39,6 +40,7 @@ export class MessagingSendMessageService {
     private readonly oAuth2ClientManagerService: OAuth2ClientManagerService,
     private readonly smtpClientProvider: SmtpClientProvider,
     private readonly imapClientProvider: ImapClientProvider,
+    private readonly imapFindDraftsFolderService: ImapFindDraftsFolderService,
   ) {}
 
   public async sendMessage(
@@ -219,6 +221,184 @@ export class MessagingSendMessageService {
         assertUnreachable(
           connectedAccount.provider,
           `Provider ${connectedAccount.provider} not supported for sending messages`,
+        );
+    }
+  }
+
+  public async createDraft(
+    sendMessageInput: SendMessageInput,
+    connectedAccount: ConnectedAccountWorkspaceEntity,
+  ): Promise<void> {
+    switch (connectedAccount.provider) {
+      case ConnectedAccountProvider.GOOGLE: {
+        const oAuth2Client =
+          await this.oAuth2ClientManagerService.getGoogleOAuth2Client(
+            connectedAccount,
+          );
+
+        const gmailClient = google.gmail({
+          version: 'v1',
+          auth: oAuth2Client,
+        });
+
+        const peopleClient = google.people({
+          version: 'v1',
+          auth: oAuth2Client,
+        });
+
+        const { data: gmailData } = await gmailClient.users.getProfile({
+          userId: 'me',
+        });
+
+        const fromEmail = gmailData.emailAddress;
+
+        const { data: peopleData } = await peopleClient.people.get({
+          resourceName: 'people/me',
+          personFields: 'names',
+        });
+
+        const fromName = peopleData?.names?.[0]?.displayName;
+
+        const mail = new MailComposer({
+          from: isDefined(fromName)
+            ? `"${mimeEncode(fromName)}" <${fromEmail}>`
+            : `${fromEmail}`,
+          to: sendMessageInput.to,
+          cc: sendMessageInput.cc,
+          bcc: sendMessageInput.bcc,
+          subject: sendMessageInput.subject,
+          text: sendMessageInput.body,
+          html: sendMessageInput.html,
+          ...(sendMessageInput.attachments &&
+          sendMessageInput.attachments.length > 0
+            ? {
+                attachments: sendMessageInput.attachments.map((attachment) => ({
+                  filename: attachment.filename,
+                  content: attachment.content,
+                  contentType: attachment.contentType,
+                })),
+              }
+            : {}),
+        });
+
+        const compiledMessage = mail.compile();
+
+        compiledMessage.keepBcc = true;
+
+        const messageBuffer = await compiledMessage.build();
+        const encodedMessage = Buffer.from(messageBuffer).toString('base64');
+
+        await gmailClient.users.drafts.create({
+          userId: 'me',
+          requestBody: {
+            message: {
+              raw: encodedMessage,
+            },
+          },
+        });
+        break;
+      }
+      case ConnectedAccountProvider.MICROSOFT: {
+        const microsoftClient =
+          await this.oAuth2ClientManagerService.getMicrosoftOAuth2Client(
+            connectedAccount,
+          );
+
+        const message = {
+          subject: sendMessageInput.subject,
+          body: {
+            contentType: 'HTML',
+            content: sendMessageInput.html,
+          },
+          toRecipients: toMicrosoftRecipients(sendMessageInput.to),
+          ccRecipients: toMicrosoftRecipients(sendMessageInput.cc),
+          bccRecipients: toMicrosoftRecipients(sendMessageInput.bcc),
+          ...(sendMessageInput.attachments &&
+          sendMessageInput.attachments.length > 0
+            ? {
+                attachments: sendMessageInput.attachments.map((attachment) => ({
+                  '@odata.type': '#microsoft.graph.fileAttachment',
+                  name: attachment.filename,
+                  contentType: attachment.contentType,
+                  contentBytes: attachment.content.toString('base64'),
+                })),
+              }
+            : {}),
+        };
+
+        await microsoftClient.api(`/me/messages`).post(message);
+
+        break;
+      }
+      case ConnectedAccountProvider.IMAP_SMTP_CALDAV: {
+        const { handle, connectionParameters } = connectedAccount;
+
+        if (!isDefined(handle)) {
+          throw new MessageImportDriverException(
+            'Handle is required',
+            MessageImportDriverExceptionCode.CHANNEL_MISCONFIGURED,
+          );
+        }
+
+        if (!isDefined(connectionParameters?.IMAP)) {
+          throw new MessageImportDriverException(
+            'IMAP connection is required to create drafts',
+            MessageImportDriverExceptionCode.CHANNEL_MISCONFIGURED,
+          );
+        }
+
+        const mail = new MailComposer({
+          from: handle,
+          to: sendMessageInput.to,
+          cc: sendMessageInput.cc,
+          bcc: sendMessageInput.bcc,
+          subject: sendMessageInput.subject,
+          text: sendMessageInput.body,
+          html: sendMessageInput.html,
+          ...(sendMessageInput.attachments &&
+          sendMessageInput.attachments.length > 0
+            ? {
+                attachments: sendMessageInput.attachments.map((attachment) => ({
+                  filename: attachment.filename,
+                  content: attachment.content,
+                  contentType: attachment.contentType,
+                })),
+              }
+            : {}),
+        });
+
+        const messageBuffer = await mail.compile().build();
+
+        const imapClient =
+          await this.imapClientProvider.getClient(connectedAccount);
+
+        try {
+          const draftsFolder =
+            await this.imapFindDraftsFolderService.findOrCreateDraftsFolder(
+              imapClient,
+            );
+
+          if (!isDefined(draftsFolder)) {
+            throw new MessageImportDriverException(
+              'No drafts folder found and could not create one',
+              MessageImportDriverExceptionCode.CHANNEL_MISCONFIGURED,
+            );
+          }
+          const DRAFT_FLAG = '\\Draft';
+
+          await imapClient.append(draftsFolder.path, messageBuffer, [
+            DRAFT_FLAG,
+          ]);
+        } finally {
+          await this.imapClientProvider.closeClient(imapClient);
+        }
+
+        break;
+      }
+      default:
+        assertUnreachable(
+          connectedAccount.provider,
+          `Provider ${connectedAccount.provider} not supported for creating drafts`,
         );
     }
   }

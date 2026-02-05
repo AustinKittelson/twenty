@@ -1,5 +1,5 @@
 import { type WorkflowSendEmailAction } from '@/workflow/types/Workflow';
-import { WorkflowEditActionSendEmail } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionSendEmail';
+import { WorkflowEditActionEmailBase } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { expect, fn, within } from 'storybook/test';
@@ -74,9 +74,9 @@ const CONFIGURED_ACTION: WorkflowSendEmailAction = {
   },
 };
 
-const meta: Meta<typeof WorkflowEditActionSendEmail> = {
+const meta: Meta<typeof WorkflowEditActionEmailBase> = {
   title: 'Modules/Workflow/Actions/SendEmail/EditAction',
-  component: WorkflowEditActionSendEmail,
+  component: WorkflowEditActionEmailBase,
   parameters: {
     msw: {
       handlers: [
@@ -107,7 +107,7 @@ const meta: Meta<typeof WorkflowEditActionSendEmail> = {
 
 export default meta;
 
-type Story = StoryObj<typeof WorkflowEditActionSendEmail>;
+type Story = StoryObj<typeof WorkflowEditActionEmailBase>;
 
 export const Default: Story = {
   args: {

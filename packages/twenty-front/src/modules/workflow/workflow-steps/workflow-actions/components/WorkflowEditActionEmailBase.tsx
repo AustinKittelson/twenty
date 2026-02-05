@@ -21,60 +21,49 @@ import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useRecoilComponentValue } from '@/ui/utilities/state/component-state/hooks/useRecoilComponentValue';
 import { useWorkflowWithCurrentVersion } from '@/workflow/hooks/useWorkflowWithCurrentVersion';
 import { workflowVisualizerWorkflowIdComponentState } from '@/workflow/states/workflowVisualizerWorkflowIdComponentState';
-import { type WorkflowSendEmailAction } from '@/workflow/types/Workflow';
+import {
+  type WorkflowDraftEmailAction,
+  type WorkflowSendEmailAction,
+} from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
+import { useEmailForm } from '@/workflow/workflow-steps/workflow-actions/hooks/useEmailForm';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
 import { useTheme } from '@emotion/react';
 import { t } from '@lingui/core/macro';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRecoilValue } from 'recoil';
 import { ConnectedAccountProvider, SettingsPath } from 'twenty-shared/types';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
-import { type EmailRecipients } from 'twenty-shared/workflow';
 import { IconPlus } from 'twenty-ui/display';
 import { Button, type SelectOption } from 'twenty-ui/input';
 import { MenuItem } from 'twenty-ui/navigation';
-import { type JsonValue } from 'type-fest';
-import { useDebouncedCallback } from 'use-debounce';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 const EMAIL_EDITOR_MIN_HEIGHT = 340;
 
 const EMAIL_EDITOR_MAX_WIDTH = 600;
 
-type WorkflowEditActionSendEmailProps = {
-  action: WorkflowSendEmailAction;
+export type WorkflowEmailAction =
+  | WorkflowSendEmailAction
+  | WorkflowDraftEmailAction;
+
+type WorkflowEditActionEmailBaseProps = {
+  action: WorkflowEmailAction;
   actionOptions:
     | {
         readonly: true;
       }
     | {
         readonly?: false;
-        onActionUpdate: (action: WorkflowSendEmailAction) => void;
+        onActionUpdate: (action: WorkflowEmailAction) => void;
       };
 };
 
-type WorkflowFile = {
-  id: string;
-  name: string;
-  size: number;
-  type: string;
-  createdAt: string;
-};
-
-type SendEmailFormData = {
-  connectedAccountId: string;
-  recipients: Required<EmailRecipients>;
-  subject: string;
-  body: string;
-  files: WorkflowFile[];
-};
-
-export const WorkflowEditActionSendEmail = ({
+export const WorkflowEditActionEmailBase = ({
   action,
   actionOptions,
-}: WorkflowEditActionSendEmailProps) => {
+}: WorkflowEditActionEmailBaseProps) => {
   const theme = useTheme();
   const currentWorkspaceMember = useRecoilValue(currentWorkspaceMemberState);
   const { triggerApisOAuth } = useTriggerApisOAuth();
@@ -89,20 +78,13 @@ export const WorkflowEditActionSendEmail = ({
 
   const redirectUrl = `/object/workflow/${workflowVisualizerWorkflowId}`;
 
-  const [formData, setFormData] = useState<SendEmailFormData>(() => {
-    const inputRecipients = action.settings.input.recipients;
-
-    return {
-      connectedAccountId: action.settings.input.connectedAccountId,
-      recipients: {
-        to: inputRecipients?.to ?? '',
-        cc: inputRecipients?.cc ?? '',
-        bcc: inputRecipients?.bcc ?? '',
-      },
-      subject: action.settings.input.subject ?? '',
-      body: action.settings.input.body ?? '',
-      files: action.settings.input.files ?? [],
-    };
+  const { formData, handleFieldChange } = useEmailForm({
+    action,
+    onActionUpdate:
+      actionOptions.readonly === true
+        ? undefined
+        : actionOptions.onActionUpdate,
+    readonly: actionOptions.readonly === true,
   });
 
   const [visibleAdvancedFields, setVisibleAdvancedFields] = useState<{
@@ -119,7 +101,7 @@ export const WorkflowEditActionSendEmail = ({
 
   const { closeDropdown } = useCloseDropdown();
 
-  const advancedOptionsDropdownId = 'send-email-advanced-options';
+  const advancedOptionsDropdownId = `${action.id}-email-advanced-options`;
 
   const hasAvailableAdvancedOptions =
     !visibleAdvancedFields.cc || !visibleAdvancedFields.bcc;
@@ -166,48 +148,11 @@ export const WorkflowEditActionSendEmail = ({
     }
   };
 
-  const saveAction = useDebouncedCallback(
-    async (formData: SendEmailFormData) => {
-      if (actionOptions.readonly === true) {
-        return;
-      }
-      actionOptions.onActionUpdate({
-        ...action,
-        settings: {
-          ...action.settings,
-          input: {
-            connectedAccountId: formData.connectedAccountId,
-            recipients: formData.recipients,
-            subject: formData.subject,
-            body: formData.body,
-            files: formData.files,
-          },
-        },
-      });
-
-      await checkConnectedAccountScopes(formData.connectedAccountId);
-    },
-    1_000,
-  );
-
-  useEffect(() => {
-    return () => {
-      saveAction.flush();
-    };
-  }, [saveAction]);
-
-  const handleFieldChange = (
-    fieldName: keyof SendEmailFormData,
-    updatedValue: JsonValue,
+  const handleConnectedAccountChange = async (
+    connectedAccountId: string | null,
   ) => {
-    const newFormData: SendEmailFormData = {
-      ...formData,
-      [fieldName]: updatedValue,
-    };
-
-    setFormData(newFormData);
-
-    saveAction(newFormData);
+    handleFieldChange('connectedAccountId', connectedAccountId);
+    await checkConnectedAccountScopes(connectedAccountId);
   };
 
   const handleUploadAttachment = async (file: File) => {
@@ -284,8 +229,6 @@ export const WorkflowEditActionSendEmail = ({
     if (account.accountOwnerId === currentWorkspaceMember?.id) {
       connectedAccountOptions.push(selectOption);
     } else {
-      // This handle the case when the current connected account does not belong to the currentWorkspaceMember
-      // In that case, current connected account email is displayed, but cannot be selected
       emptyOption = selectOption;
     }
   });
@@ -314,7 +257,7 @@ export const WorkflowEditActionSendEmail = ({
               text: t`Add account`,
             }}
             onChange={(connectedAccountId) => {
-              handleFieldChange('connectedAccountId', connectedAccountId);
+              handleConnectedAccountChange(connectedAccountId);
             }}
             disabled={actionOptions.readonly}
             dropdownOffset={{ y: parseInt(theme.spacing(1), 10) }}
@@ -434,7 +377,7 @@ export const WorkflowEditActionSendEmail = ({
                 href: '#',
               },
               {
-                children: isDefined(action.name) ? action.name : t`Send Email`,
+                children: action.name || t`Email`,
                 href: '#',
               },
               {
