@@ -4,10 +4,6 @@ import { generate } from '@genql/cli';
 import chalk from 'chalk';
 import * as fs from 'fs-extra';
 import { join, resolve } from 'path';
-import {
-  DEFAULT_API_KEY_NAME,
-  DEFAULT_API_URL_NAME,
-} from 'twenty-shared/application';
 
 export const GENERATED_FOLDER_NAME = 'generated';
 
@@ -73,81 +69,61 @@ export class ClientService {
     const twentyClientContent = `
 
 // ----------------------------------------------------
-// ✨ Custom Twenty client (auto-injected)
+// ✨ Typed Twenty client (auto-injected)
+// Uses the generic TwentyClient from twenty-sdk with generated types
 // ----------------------------------------------------
 
-const defaultOptions: ClientOptions = {
-  url: \`\${process.env.${DEFAULT_API_URL_NAME}}/graphql\`,
-  headers: {
-    'Content-Type': 'application/json',
-    Authorization: \`Bearer \${process.env.${DEFAULT_API_KEY_NAME}}\`,
-  },
-}
+import {
+  TwentyClient as BaseTwentyClient,
+  TwentyClientError,
+  type TwentyClientOptions,
+} from 'twenty-sdk';
 
-export default class Twenty {
-  private client: Client;
-  private apiUrl: string;
-  private authorizationToken: string;
+// Re-export the error class and options type for convenience
+export { TwentyClientError, type TwentyClientOptions };
 
-  constructor(options?: ClientOptions) {
-    const merged: ClientOptions = {
-      ...defaultOptions,
-      ...options,
+// Typed client using generated types from this schema
+export type TypedTwentyClient = BaseTwentyClient<
+  QueryGenqlSelection,
+  MutationGenqlSelection,
+  FieldsSelection<Query, QueryGenqlSelection>,
+  FieldsSelection<Mutation, MutationGenqlSelection>
+>;
+
+// Twenty client class that wraps the genql client with full type safety
+export default class Twenty extends BaseTwentyClient<
+  QueryGenqlSelection,
+  MutationGenqlSelection,
+  FieldsSelection<Query, QueryGenqlSelection>,
+  FieldsSelection<Mutation, MutationGenqlSelection>
+> {
+  constructor(options?: TwentyClientOptions) {
+    // Create the genql client with the options
+    const genqlClientOptions: ClientOptions = {
+      url: options?.url
+        ? (options.url.endsWith('/graphql') ? options.url : \`\${options.url}/graphql\`)
+        : \`\${process.env.TWENTY_API_URL}/graphql\`,
       headers: {
-        ...defaultOptions.headers,
+        'Content-Type': 'application/json',
+        ...(options?.apiKey
+          ? { Authorization: \`Bearer \${options.apiKey}\` }
+          : process.env.TWENTY_API_KEY
+            ? { Authorization: \`Bearer \${process.env.TWENTY_API_KEY}\` }
+            : {}),
         ...(options?.headers ?? {}),
       },
     };
 
-    this.client = createClient(merged);
-    this.apiUrl = merged.url;
-    this.authorizationToken = merged.headers.Authorization;
-  }
+    const genqlClient = createClient(genqlClientOptions);
 
-  query<R extends QueryGenqlSelection>(request: R & { __name?: string }) {
-    return this.client.query(request);
-  }
-
-  mutation<R extends MutationGenqlSelection>(request: R & { __name?: string }) {
-    return this.client.mutation(request);
-  }
-
-  async uploadFile(
-    fileBuffer: Buffer,
-    filename: string,
-    contentType: string = 'application/octet-stream',
-    fileFolder: string = 'Attachment',
-  ): Promise<{ path: string; token: string }> {
-    const form = new FormData();
-
-    form.append('operations', JSON.stringify({
-      query: \`mutation UploadFile($file: Upload!, $fileFolder: FileFolder) {
-        uploadFile(file: $file, fileFolder: $fileFolder) { path token }
-      }\`,
-      variables: { file: null, fileFolder },
-    }));
-    form.append('map', JSON.stringify({ '0': ['variables.file'] }));
-    form.append('0', new Blob([fileBuffer], { type: contentType }), filename);
-
-
-    const response = await fetch(\`\${this.apiUrl}/graphql\`, {
-      method: 'POST',
-      headers: {
-        Authorization: this.authorizationToken,
-      },
-      body: form,
-    });
-
-    const result = await response.json();
-
-    if (result.errors) {
-      throw new GenqlError(result.errors, result.data);
-    }
-
-    return result.data.uploadFile;
+    super(options, genqlClient);
   }
 }
 
+// Factory function to create a typed Twenty client
+export const createTypedTwentyClient = (options?: TwentyClientOptions): Twenty => {
+  return new Twenty(options);
+};
 `;
 
     await fs.appendFile(join(output, 'index.ts'), twentyClientContent);

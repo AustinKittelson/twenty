@@ -1,5 +1,9 @@
 export type { ApplicationConfig } from './application/application-config';
 export { defineApplication } from './application/define-application';
+
+// Client exports - the generic TwentyClient that can be used standalone or with generated types
+export { TwentyClient, TwentyClientError, createTwentyClient } from './client';
+export type { TwentyClientOptions, GenqlClient, GraphQLError } from './client';
 export type {
   ValidationResult,
   DefinableEntity,
