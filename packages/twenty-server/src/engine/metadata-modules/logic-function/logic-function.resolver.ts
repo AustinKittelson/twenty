@@ -266,14 +266,10 @@ export class LogicFunctionResolver {
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<boolean> {
     try {
-      const { flatLogicFunction, applicationUniversalIdentifier } =
-        await this.getLogicFunctionContext({ id, workspaceId });
-
-      await this.logicFunctionSourceBuilderService.updateSourceFiles({
-        workspaceId,
-        applicationUniversalIdentifier,
-        sourceHandlerPath: flatLogicFunction.sourceHandlerPath,
+      await this.logicFunctionService.updateSourceCode({
+        id,
         code,
+        workspaceId,
       });
 
       return true;
