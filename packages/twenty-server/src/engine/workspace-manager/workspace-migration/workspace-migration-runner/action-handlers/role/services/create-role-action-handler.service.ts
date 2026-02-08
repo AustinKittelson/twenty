@@ -21,7 +21,7 @@ export class CreateRoleActionHandlerService extends WorkspaceMigrationRunnerActi
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreateRoleAction>,
   ): Promise<FlatCreateRoleAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(

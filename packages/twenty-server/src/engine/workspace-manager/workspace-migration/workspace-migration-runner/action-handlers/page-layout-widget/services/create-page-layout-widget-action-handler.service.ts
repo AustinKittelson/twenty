@@ -21,7 +21,7 @@ export class CreatePageLayoutWidgetActionHandlerService extends WorkspaceMigrati
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreatePageLayoutWidgetAction>,
   ): Promise<FlatCreatePageLayoutWidgetAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(

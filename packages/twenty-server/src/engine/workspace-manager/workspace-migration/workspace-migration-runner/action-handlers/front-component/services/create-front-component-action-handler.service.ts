@@ -21,7 +21,7 @@ export class CreateFrontComponentActionHandlerService extends WorkspaceMigration
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreateFrontComponentAction>,
   ): Promise<FlatCreateFrontComponentAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(

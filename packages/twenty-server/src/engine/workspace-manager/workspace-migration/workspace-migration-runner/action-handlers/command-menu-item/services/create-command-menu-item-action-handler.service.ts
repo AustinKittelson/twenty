@@ -21,7 +21,7 @@ export class CreateCommandMenuItemActionHandlerService extends WorkspaceMigratio
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreateCommandMenuItemAction>,
   ): Promise<FlatCreateCommandMenuItemAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(

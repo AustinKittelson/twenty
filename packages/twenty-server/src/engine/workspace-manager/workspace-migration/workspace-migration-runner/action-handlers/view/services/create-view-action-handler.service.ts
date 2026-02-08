@@ -21,7 +21,7 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreateViewAction>,
   ): Promise<FlatCreateViewAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(

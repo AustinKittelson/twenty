@@ -28,7 +28,13 @@ export const fromCreateViewInputToFlatViewToCreate = ({
   flatFieldMetadataMaps: AllFlatEntityMaps['flatFieldMetadataMaps'];
   flatObjectMetadataMaps: AllFlatEntityMaps['flatObjectMetadataMaps'];
 }): {
-  flatViewToCreate: UniversalFlatView & { id: string };
+  flatViewToCreate: UniversalFlatView & {
+    id: string;
+    viewFieldIds: string[];
+    viewFilterIds: string[];
+    viewGroupIds: string[];
+    viewFilterGroupIds: string[];
+  };
   flatViewGroupsToCreate: UniversalFlatViewGroup[];
 } => {
   const { objectMetadataId, ...createViewInput } =
@@ -60,7 +66,13 @@ export const fromCreateViewInputToFlatViewToCreate = ({
   const mainGroupByFieldMetadataId =
     createViewInput.mainGroupByFieldMetadataId ?? null;
 
-  const flatViewToCreate: UniversalFlatView & { id: string } = {
+  const flatViewToCreate: UniversalFlatView & {
+    id: string;
+    viewFieldIds: string[];
+    viewFilterIds: string[];
+    viewGroupIds: string[];
+    viewFilterGroupIds: string[];
+  } = {
     id: viewId,
     objectMetadataUniversalIdentifier,
     name: createViewInput.name,
@@ -84,9 +96,13 @@ export const fromCreateViewInputToFlatViewToCreate = ({
     universalIdentifier: createViewInput.universalIdentifier ?? v4(),
     visibility: createViewInput.visibility ?? ViewVisibility.WORKSPACE,
     createdByUserWorkspaceId: createdByUserWorkspaceId ?? null,
+    viewFieldIds: [],
     viewFieldUniversalIdentifiers: [],
+    viewFilterIds: [],
     viewFilterUniversalIdentifiers: [],
+    viewGroupIds: [],
     viewGroupUniversalIdentifiers: [],
+    viewFilterGroupIds: [],
     viewFilterGroupUniversalIdentifiers: [],
     applicationUniversalIdentifier: flatApplication.universalIdentifier,
   };
@@ -101,6 +117,11 @@ export const fromCreateViewInputToFlatViewToCreate = ({
     });
   }
 
+  // TODO: @prastoin @charlesBochet
+  // I am confused here, I think we should return a universalFlat at this point
+  // but the migrationBuilder is using this to generate a flatEntity in the migration
+  // then the runner is still using the flatEntity as input.
+  // I believe this is temporary and will be removed as we complete the migration to universal
   return {
     flatViewToCreate,
     flatViewGroupsToCreate,

@@ -38,6 +38,36 @@ export const addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow
       },
     );
 
+    // TODO: @prastoin @charlesBochet Verify this is needed
+    // I believe we also need to update universalIdentifiersByApplicationId and universalIdentifierById
+    // I don't think this is done for replace and delete either
+    const flatEntityMapsKey = getMetadataFlatEntityMapsKey(metadataName);
+    const selfFlatEntityMaps = flatEntityAndRelatedMapsToMutate[
+      flatEntityMapsKey
+    ] as unknown as FlatEntityMaps<MetadataFlatEntity<T>>;
+
+    selfFlatEntityMaps.universalIdentifierById[flatEntity.id] =
+      flatEntity.universalIdentifier;
+
+    if (isDefined(flatEntity.applicationId)) {
+      const existingUniversalIdentifiers =
+        selfFlatEntityMaps.universalIdentifiersByApplicationId[
+          flatEntity.applicationId
+        ];
+
+      if (isDefined(existingUniversalIdentifiers)) {
+        if (
+          !existingUniversalIdentifiers.includes(flatEntity.universalIdentifier)
+        ) {
+          existingUniversalIdentifiers.push(flatEntity.universalIdentifier);
+        }
+      } else {
+        selfFlatEntityMaps.universalIdentifiersByApplicationId[
+          flatEntity.applicationId
+        ] = [flatEntity.universalIdentifier];
+      }
+    }
+
     const idBasedManyToOneRelations = Object.values(
       ALL_METADATA_RELATIONS[metadataName].manyToOne,
     ) as Array<{
@@ -88,7 +118,7 @@ export const addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow
         )
       ) {
         throw new FlatEntityMapsException(
-          `Should never occur, invalid flat entity typing. flat ${relatedMetadataName} should contain ${flatEntityForeignKeyAggregator}`,
+          `Should never occur, invalid flat entity typing. flat ${relatedMetadataName} should contain ${String(flatEntityForeignKeyAggregator)}`,
           FlatEntityMapsExceptionCode.ENTITY_MALFORMED,
         );
       }

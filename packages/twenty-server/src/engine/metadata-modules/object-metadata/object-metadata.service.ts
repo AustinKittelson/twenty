@@ -518,7 +518,13 @@ export class ObjectMetadataService extends TypeOrmQueryService<ObjectMetadataEnt
   }: {
     flatApplication: FlatApplication;
     objectMetadata: UniversalFlatObjectMetadata & { id: string };
-  }): UniversalFlatView & { id: string } {
+  }): UniversalFlatView & {
+    id: string;
+    viewFieldIds: string[];
+    viewFilterIds: string[];
+    viewGroupIds: string[];
+    viewFilterGroupIds: string[];
+  } {
     const createdAt = new Date().toISOString();
 
     return {
@@ -545,9 +551,13 @@ export class ObjectMetadataService extends TypeOrmQueryService<ObjectMetadataEnt
       universalIdentifier: v4(),
       visibility: ViewVisibility.WORKSPACE,
       createdByUserWorkspaceId: null,
+      viewFieldIds: [],
       viewFieldUniversalIdentifiers: [],
+      viewFilterIds: [],
       viewFilterUniversalIdentifiers: [],
+      viewGroupIds: [],
       viewGroupUniversalIdentifiers: [],
+      viewFilterGroupIds: [],
       viewFilterGroupUniversalIdentifiers: [],
       applicationUniversalIdentifier: flatApplication.universalIdentifier,
     };

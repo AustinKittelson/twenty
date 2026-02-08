@@ -1,6 +1,8 @@
 import { FieldMetadataType, type FromTo } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type UpdateFieldInput } from 'src/engine/metadata-modules/field-metadata/dtos/update-field.input';
+import { isFieldMetadataSettingsOfType } from 'src/engine/metadata-modules/field-metadata/utils/is-field-metadata-settings-of-type.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { FLAT_FIELD_METADATA_EDITABLE_PROPERTIES } from 'src/engine/metadata-modules/flat-field-metadata/constants/flat-field-metadata-editable-properties.constant';
 import { FLAT_FIELD_METADATA_MORPH_RELATION_EDITABLE_PROPERTIES_ON_SIBLING_MORPH_RELATION_UPDATE_CONSTANT } from 'src/engine/metadata-modules/flat-field-metadata/constants/flat-field-metadata-morph-relation-editable-properties-on-sibling-morph-relation-update.constant';
@@ -57,6 +59,38 @@ export const computeFlatFieldToUpdateAndRelatedFlatFieldToUpdate = ({
     }),
     standardOverrides,
   };
+
+  // TODO: @prastoin @charlesBochet I think this was missing to take settings changes into account
+  if (isDefined(updatedEditableFieldProperties.settings)) {
+    const updatedSettings = toFlatFieldMetadata.settings;
+
+    const isRelationSettings =
+      isFieldMetadataSettingsOfType(
+        updatedSettings,
+        FieldMetadataType.RELATION,
+      ) ||
+      isFieldMetadataSettingsOfType(
+        updatedSettings,
+        FieldMetadataType.MORPH_RELATION,
+      );
+
+    if (
+      isRelationSettings &&
+      isDefined(updatedSettings?.junctionTargetFieldId)
+    ) {
+      const junctionTargetFieldUniversalIdentifier =
+        flatFieldMetadataMaps.universalIdentifierById[
+          updatedSettings.junctionTargetFieldId
+        ] ?? null;
+
+      toFlatFieldMetadata.universalSettings = {
+        ...updatedSettings,
+        junctionTargetFieldUniversalIdentifier,
+      };
+    } else {
+      toFlatFieldMetadata.universalSettings = updatedSettings;
+    }
+  }
 
   if (
     isFlatFieldMetadataOfType(fromFlatFieldMetadata, FieldMetadataType.RELATION)

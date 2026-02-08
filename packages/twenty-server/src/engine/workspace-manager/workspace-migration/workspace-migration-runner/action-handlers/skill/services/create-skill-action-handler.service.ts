@@ -21,7 +21,7 @@ export class CreateSkillActionHandlerService extends WorkspaceMigrationRunnerAct
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreateSkillAction>,
   ): Promise<FlatCreateSkillAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(

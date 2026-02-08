@@ -21,7 +21,7 @@ export class CreatePageLayoutTabActionHandlerService extends WorkspaceMigrationR
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreatePageLayoutTabAction>,
   ): Promise<FlatCreatePageLayoutTabAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(

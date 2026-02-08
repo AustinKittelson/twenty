@@ -21,7 +21,7 @@ export class CreateNavigationMenuItemActionHandlerService extends WorkspaceMigra
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreateNavigationMenuItemAction>,
   ): Promise<FlatCreateNavigationMenuItemAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(

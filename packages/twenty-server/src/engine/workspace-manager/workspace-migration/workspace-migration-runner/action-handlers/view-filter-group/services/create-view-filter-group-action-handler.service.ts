@@ -17,7 +17,7 @@ export class CreateViewFilterGroupActionHandlerService extends WorkspaceMigratio
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreateViewFilterGroupAction>,
   ): Promise<FlatCreateViewFilterGroupAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(

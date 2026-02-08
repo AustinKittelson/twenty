@@ -19,7 +19,7 @@ export class CreateRowLevelPermissionPredicateGroupActionHandlerService extends 
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreateRowLevelPermissionPredicateGroupAction>,
   ): Promise<FlatCreateRowLevelPermissionPredicateGroupAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(

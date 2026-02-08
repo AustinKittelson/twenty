@@ -21,7 +21,7 @@ export class CreateWebhookActionHandlerService extends WorkspaceMigrationRunnerA
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreateWebhookAction>,
   ): Promise<FlatCreateWebhookAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(

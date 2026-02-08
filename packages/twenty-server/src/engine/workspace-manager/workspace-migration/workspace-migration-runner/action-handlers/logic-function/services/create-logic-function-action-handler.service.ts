@@ -28,7 +28,7 @@ export class CreateLogicFunctionActionHandlerService extends WorkspaceMigrationR
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreateLogicFunctionAction>,
   ): Promise<FlatCreateLogicFunctionAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(

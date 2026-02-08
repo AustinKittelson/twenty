@@ -21,7 +21,7 @@ export class CreateAgentActionHandlerService extends WorkspaceMigrationRunnerAct
   override async transpileUniversalActionToFlatAction(
     context: WorkspaceMigrationActionRunnerArgs<FlatCreateAgentAction>,
   ): Promise<FlatCreateAgentAction> {
-    return context.action;
+    return this.transpileUniversalCreateActionToFlatCreateAction(context);
   }
 
   async executeForMetadata(
