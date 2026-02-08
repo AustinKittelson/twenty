@@ -1,4 +1,6 @@
 import {
+  ALL_TEST_FIELD_UNIVERSAL_IDENTIFIERS,
+  TEST_COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,
   TEST_GAUGE_CHART_CONFIG,
   TEST_GAUGE_CHART_CONFIG_MINIMAL,
   TEST_HORIZONTAL_BAR_CHART_CONFIG,
@@ -16,6 +18,8 @@ import {
   TEST_VERTICAL_BAR_CHART_CONFIG_MINIMAL,
 } from 'test/integration/constants/widget-configuration-test-data.constants';
 import { createOnePageLayoutTab } from 'test/integration/metadata/suites/page-layout-tab/utils/create-one-page-layout-tab.util';
+import { temporaryFindManyStandardFieldsByUniversalIdentifier } from 'test/integration/metadata/utils/temporary-find-many-standard-fields-by-universal-identifier.util';
+import { resolveWidgetConfigFieldIds } from 'test/integration/metadata/suites/page-layout-widget/utils/resolve-widget-config-field-ids.util';
 import { destroyOnePageLayoutTab } from 'test/integration/metadata/suites/page-layout-tab/utils/destroy-one-page-layout-tab.util';
 import { createOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/create-one-page-layout-widget.util';
 import { destroyOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/destroy-one-page-layout-widget.util';
@@ -253,8 +257,14 @@ describe('Page layout widget creation should succeed', () => {
   let testPageLayoutId: string;
   let testPageLayoutTabId: string;
   let createdPageLayoutWidgetId: string;
+  let fieldIdMap: Record<string, string> = {};
 
   beforeAll(async () => {
+    fieldIdMap = await temporaryFindManyStandardFieldsByUniversalIdentifier({
+      objectUniversalIdentifier: TEST_COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,
+      fieldUniversalIdentifiers: ALL_TEST_FIELD_UNIVERSAL_IDENTIFIERS,
+    });
+
     const { data: layoutData } = await createOnePageLayout({
       expectToFail: false,
       input: { name: 'Test Page Layout For Widgets' },
@@ -300,6 +310,10 @@ describe('Page layout widget creation should succeed', () => {
         expectToFail: false,
         input: {
           ...input,
+          configuration: resolveWidgetConfigFieldIds(
+            input.configuration,
+            fieldIdMap,
+          ),
           pageLayoutTabId: testPageLayoutTabId,
         },
       });

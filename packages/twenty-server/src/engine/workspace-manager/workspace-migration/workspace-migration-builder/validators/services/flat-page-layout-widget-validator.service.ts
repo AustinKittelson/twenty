@@ -12,6 +12,7 @@ import { FeatureFlagKey } from 'src/engine/core-modules/feature-flag/enums/featu
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
 import { FlatPageLayoutWidgetTypeValidatorService } from 'src/engine/metadata-modules/flat-page-layout-widget/services/flat-page-layout-widget-type-validator.service';
+import { fromUniversalConfigurationToConfiguration } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/from-universal-configuration-to-configuration.util';
 import { PageLayoutTabExceptionCode } from 'src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception';
 import { GraphType } from 'src/engine/metadata-modules/page-layout-widget/enums/graph-type.enum';
 import { WidgetType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-type.enum';
@@ -72,9 +73,20 @@ export class FlatPageLayoutWidgetValidatorService {
       return validationResult;
     }
 
+    const enrichedFlatEntityUpdate = isDefined(
+      flatEntityUpdate.universalConfiguration,
+    )
+      ? {
+          ...flatEntityUpdate,
+          configuration: fromUniversalConfigurationToConfiguration(
+            flatEntityUpdate.universalConfiguration as Record<string, unknown>,
+          ) as unknown as AllPageLayoutWidgetConfiguration,
+        }
+      : flatEntityUpdate;
+
     const updatedFlatPageLayoutWidget = {
       ...existingFlatPageLayoutWidget,
-      ...flatEntityUpdate,
+      ...enrichedFlatEntityUpdate,
     };
 
     validationResult.flatEntityMinimalInformation = {

@@ -152,6 +152,10 @@ export class WorkspaceMigrationRunnerService {
     applicationUniversalIdentifier,
     workspaceId,
   }: WorkspaceMigration): Promise<AllFlatEntityMaps> => {
+    if (actions.length === 0) {
+      return {} as AllFlatEntityMaps;
+    }
+
     this.logger.time('Runner', 'Total execution');
     this.logger.time('Runner', 'Initial cache retrieval');
 

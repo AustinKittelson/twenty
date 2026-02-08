@@ -1,9 +1,17 @@
+import {
+  ALL_TEST_FIELD_UNIVERSAL_IDENTIFIERS,
+  TEST_COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,
+  TEST_FIELD_METADATA_UNIVERSAL_ID_1,
+  TEST_FIELD_METADATA_UNIVERSAL_ID_2,
+} from 'test/integration/constants/widget-configuration-test-data.constants';
 import { createOnePageLayoutTab } from 'test/integration/metadata/suites/page-layout-tab/utils/create-one-page-layout-tab.util';
 import { destroyOnePageLayoutTab } from 'test/integration/metadata/suites/page-layout-tab/utils/destroy-one-page-layout-tab.util';
 import { createOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/create-one-page-layout.util';
 import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/destroy-one-page-layout.util';
 import { updateOnePageLayoutWithTabsAndWidgets } from 'test/integration/metadata/suites/page-layout/utils/update-one-page-layout-with-tabs-and-widgets.util';
 import { extractRecordIdsAndDatesAsExpectAny } from 'test/utils/extract-record-ids-and-dates-as-expect-any';
+import { temporaryFindManyStandardFieldsByUniversalIdentifier } from 'test/integration/metadata/utils/temporary-find-many-standard-fields-by-universal-identifier.util';
+import { resolveWidgetConfigFieldIds } from 'test/integration/metadata/suites/page-layout-widget/utils/resolve-widget-config-field-ids.util';
 import {
   type EachTestingContext,
   eachTestingContextFilter,
@@ -18,9 +26,9 @@ import { PageLayoutType } from 'src/engine/metadata-modules/page-layout/enums/pa
 
 const MOCK_PIE_CHART_CONFIGURATION = {
   configurationType: WidgetConfigurationType.PIE_CHART,
-  aggregateFieldMetadataId: '20202020-77d3-42ff-adc6-cffdad2792c7',
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: AggregateOperations.COUNT,
-  groupByFieldMetadataId: '20202020-a9fd-4071-9082-db4870ed2430',
+  groupByFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_2,
 } as const satisfies AllPageLayoutWidgetConfiguration;
 
 const MOCK_IFRAME_CONFIGURATION = {
@@ -127,6 +135,14 @@ describe('Page layout with tabs update should succeed', () => {
   let testPageLayoutId: string;
   let testTabId1: string;
   let testTabId2: string;
+  let fieldIdMap: Record<string, string> = {};
+
+  beforeAll(async () => {
+    fieldIdMap = await temporaryFindManyStandardFieldsByUniversalIdentifier({
+      objectUniversalIdentifier: TEST_COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,
+      fieldUniversalIdentifiers: ALL_TEST_FIELD_UNIVERSAL_IDENTIFIERS,
+    });
+  });
 
   beforeEach(async () => {
     const { data: layoutData } = await createOnePageLayout({
@@ -188,6 +204,17 @@ describe('Page layout with tabs update should succeed', () => {
         iframeWidgetId,
       };
 
+      const tabs = buildTabs(tabParams).map((tab) => ({
+        ...tab,
+        widgets: tab.widgets.map((widget) => ({
+          ...widget,
+          configuration: resolveWidgetConfigFieldIds(
+            widget.configuration,
+            fieldIdMap,
+          ),
+        })),
+      }));
+
       const { data } = await updateOnePageLayoutWithTabsAndWidgets({
         expectToFail: false,
         input: {
@@ -195,7 +222,7 @@ describe('Page layout with tabs update should succeed', () => {
           name: layoutName,
           type: PageLayoutType.RECORD_PAGE,
           objectMetadataId: null,
-          tabs: buildTabs(tabParams),
+          tabs,
         },
       });
 

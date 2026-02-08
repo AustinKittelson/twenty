@@ -10,11 +10,28 @@ import { AxisNameDisplay } from 'src/engine/metadata-modules/page-layout-widget/
 import { BarChartLayout } from 'src/engine/metadata-modules/page-layout-widget/enums/bar-chart-layout.enum';
 import { GraphOrderBy } from 'src/engine/metadata-modules/page-layout-widget/enums/graph-order-by.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
-export const TEST_FIELD_METADATA_ID_1 = '20202020-1111-4111-a111-111111111111';
-export const TEST_FIELD_METADATA_ID_2 = '20202020-2222-4222-a222-222222222222';
-export const TEST_FIELD_METADATA_ID_3 = '20202020-3333-4333-a333-333333333333';
-export const TEST_FIELD_METADATA_ID_4 = '20202020-4444-4444-a444-444444444444';
+import { COMPANY_STANDARD_FIELD_IDS } from 'src/engine/workspace-manager/workspace-migration/constant/standard-field-ids';
+
+export const TEST_COMPANY_OBJECT_UNIVERSAL_IDENTIFIER =
+  STANDARD_OBJECTS.company.universalIdentifier;
+
+export const TEST_FIELD_METADATA_UNIVERSAL_ID_1 =
+  COMPANY_STANDARD_FIELD_IDS.employees;
+export const TEST_FIELD_METADATA_UNIVERSAL_ID_2 =
+  COMPANY_STANDARD_FIELD_IDS.idealCustomerProfile;
+export const TEST_FIELD_METADATA_UNIVERSAL_ID_3 =
+  COMPANY_STANDARD_FIELD_IDS.domainName;
+export const TEST_FIELD_METADATA_UNIVERSAL_ID_4 =
+  COMPANY_STANDARD_FIELD_IDS.annualRecurringRevenue;
+
+export const ALL_TEST_FIELD_UNIVERSAL_IDENTIFIERS = [
+  TEST_FIELD_METADATA_UNIVERSAL_ID_1,
+  TEST_FIELD_METADATA_UNIVERSAL_ID_2,
+  TEST_FIELD_METADATA_UNIVERSAL_ID_3,
+  TEST_FIELD_METADATA_UNIVERSAL_ID_4,
+];
 
 export const TEST_IFRAME_CONFIG: IframeConfigurationDTO = {
   configurationType: WidgetConfigurationType.IFRAME,
@@ -61,7 +78,7 @@ export const TEST_IFRAME_CONFIG_ALTERNATIVE: IframeConfigurationDTO = {
 
 export const TEST_NUMBER_CHART_CONFIG: AggregateChartConfigurationDTO = {
   configurationType: WidgetConfigurationType.AGGREGATE_CHART,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: AggregateOperations.COUNT,
   label: 'Total Records',
   description: 'Count of all records',
@@ -72,7 +89,7 @@ export const TEST_NUMBER_CHART_CONFIG: AggregateChartConfigurationDTO = {
 export const TEST_NUMBER_CHART_CONFIG_MINIMAL: AggregateChartConfigurationDTO =
   {
     configurationType: WidgetConfigurationType.AGGREGATE_CHART,
-    aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+    aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
     aggregateOperation: AggregateOperations.SUM,
     displayDataLabel: false,
   };
@@ -80,9 +97,9 @@ export const TEST_NUMBER_CHART_CONFIG_MINIMAL: AggregateChartConfigurationDTO =
 export const TEST_VERTICAL_BAR_CHART_CONFIG: BarChartConfigurationDTO = {
   configurationType: WidgetConfigurationType.BAR_CHART,
   layout: BarChartLayout.VERTICAL,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: AggregateOperations.SUM,
-  primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_ID_2,
+  primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_2,
   primaryAxisOrderBy: GraphOrderBy.FIELD_ASC,
   displayDataLabel: true,
   axisNameDisplay: AxisNameDisplay.NONE,
@@ -97,9 +114,9 @@ export const TEST_VERTICAL_BAR_CHART_CONFIG_MINIMAL: BarChartConfigurationDTO =
   {
     configurationType: WidgetConfigurationType.BAR_CHART,
     layout: BarChartLayout.VERTICAL,
-    aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+    aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
     aggregateOperation: AggregateOperations.COUNT,
-    primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_ID_2,
+    primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_2,
     primaryAxisOrderBy: GraphOrderBy.VALUE_DESC,
     displayDataLabel: false,
     axisNameDisplay: AxisNameDisplay.NONE,
@@ -108,9 +125,9 @@ export const TEST_VERTICAL_BAR_CHART_CONFIG_MINIMAL: BarChartConfigurationDTO =
 export const TEST_HORIZONTAL_BAR_CHART_CONFIG: BarChartConfigurationDTO = {
   configurationType: WidgetConfigurationType.BAR_CHART,
   layout: BarChartLayout.HORIZONTAL,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: AggregateOperations.SUM,
-  primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_ID_2,
+  primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_2,
   primaryAxisOrderBy: GraphOrderBy.FIELD_ASC,
   displayDataLabel: true,
   axisNameDisplay: AxisNameDisplay.NONE,
@@ -125,9 +142,9 @@ export const TEST_HORIZONTAL_BAR_CHART_CONFIG_MINIMAL: BarChartConfigurationDTO 
   {
     configurationType: WidgetConfigurationType.BAR_CHART,
     layout: BarChartLayout.HORIZONTAL,
-    aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+    aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
     aggregateOperation: AggregateOperations.COUNT,
-    primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_ID_2,
+    primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_2,
     primaryAxisOrderBy: GraphOrderBy.VALUE_DESC,
     displayDataLabel: false,
     axisNameDisplay: AxisNameDisplay.NONE,
@@ -135,11 +152,11 @@ export const TEST_HORIZONTAL_BAR_CHART_CONFIG_MINIMAL: BarChartConfigurationDTO 
 
 export const TEST_LINE_CHART_CONFIG: LineChartConfigurationDTO = {
   configurationType: WidgetConfigurationType.LINE_CHART,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: AggregateOperations.AVG,
-  primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_ID_2,
+  primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_2,
   primaryAxisOrderBy: GraphOrderBy.FIELD_ASC,
-  secondaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_ID_3,
+  secondaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_3,
   secondaryAxisOrderBy: GraphOrderBy.FIELD_DESC,
   displayDataLabel: true,
   axisNameDisplay: AxisNameDisplay.NONE,
@@ -152,9 +169,9 @@ export const TEST_LINE_CHART_CONFIG: LineChartConfigurationDTO = {
 
 export const TEST_LINE_CHART_CONFIG_MINIMAL: LineChartConfigurationDTO = {
   configurationType: WidgetConfigurationType.LINE_CHART,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: AggregateOperations.MAX,
-  primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_ID_2,
+  primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_2,
   primaryAxisOrderBy: GraphOrderBy.VALUE_ASC,
   displayDataLabel: false,
   axisNameDisplay: AxisNameDisplay.NONE,
@@ -162,8 +179,8 @@ export const TEST_LINE_CHART_CONFIG_MINIMAL: LineChartConfigurationDTO = {
 
 export const TEST_PIE_CHART_CONFIG: PieChartConfigurationDTO = {
   configurationType: WidgetConfigurationType.PIE_CHART,
-  groupByFieldMetadataId: TEST_FIELD_METADATA_ID_1,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_2,
+  groupByFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_2,
   aggregateOperation: AggregateOperations.SUM,
   orderBy: GraphOrderBy.VALUE_DESC,
   displayDataLabel: true,
@@ -175,8 +192,8 @@ export const TEST_PIE_CHART_CONFIG: PieChartConfigurationDTO = {
 
 export const TEST_PIE_CHART_CONFIG_MINIMAL: PieChartConfigurationDTO = {
   configurationType: WidgetConfigurationType.PIE_CHART,
-  groupByFieldMetadataId: TEST_FIELD_METADATA_ID_1,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_2,
+  groupByFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_2,
   aggregateOperation: AggregateOperations.COUNT,
   orderBy: GraphOrderBy.FIELD_ASC,
   displayDataLabel: false,
@@ -184,7 +201,7 @@ export const TEST_PIE_CHART_CONFIG_MINIMAL: PieChartConfigurationDTO = {
 
 export const TEST_GAUGE_CHART_CONFIG: GaugeChartConfigurationDTO = {
   configurationType: WidgetConfigurationType.GAUGE_CHART,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: AggregateOperations.SUM,
   description: 'Completion percentage',
   displayDataLabel: true,
@@ -192,7 +209,7 @@ export const TEST_GAUGE_CHART_CONFIG: GaugeChartConfigurationDTO = {
 
 export const TEST_GAUGE_CHART_CONFIG_MINIMAL: GaugeChartConfigurationDTO = {
   configurationType: WidgetConfigurationType.GAUGE_CHART,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: AggregateOperations.COUNT_TRUE,
   displayDataLabel: false,
 };
@@ -217,35 +234,35 @@ export const INVALID_NUMBER_CHART_CONFIG_BAD_UUID = {
 
 export const INVALID_NUMBER_CHART_CONFIG_INVALID_OPERATION = {
   configurationType: WidgetConfigurationType.AGGREGATE_CHART,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: 'INVALID_OP' as any,
 };
 
 export const INVALID_VERTICAL_BAR_CHART_CONFIG_MISSING_GROUP_BY = {
   configurationType: WidgetConfigurationType.BAR_CHART,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: AggregateOperations.SUM,
 };
 
 export const INVALID_VERTICAL_BAR_CHART_CONFIG_BAD_ORDER_BY = {
   configurationType: WidgetConfigurationType.BAR_CHART,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: AggregateOperations.SUM,
-  primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_ID_2,
+  primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_2,
   primaryAxisOrderBy: 'INVALID_ORDER' as any,
 };
 
 export const INVALID_HORIZONTAL_BAR_CHART_CONFIG_MISSING_GROUP_BY = {
   configurationType: WidgetConfigurationType.BAR_CHART,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: AggregateOperations.SUM,
 };
 
 export const INVALID_HORIZONTAL_BAR_CHART_CONFIG_BAD_ORDER_BY = {
   configurationType: WidgetConfigurationType.BAR_CHART,
-  aggregateFieldMetadataId: TEST_FIELD_METADATA_ID_1,
+  aggregateFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_1,
   aggregateOperation: AggregateOperations.SUM,
-  primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_ID_2,
+  primaryAxisGroupByFieldMetadataId: TEST_FIELD_METADATA_UNIVERSAL_ID_2,
   primaryAxisOrderBy: 'INVALID_ORDER' as any,
 };
 
