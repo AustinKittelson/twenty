@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
-import axios from 'axios';
+import { isAxiosError } from 'axios';
 
 import { SecureHttpClientService } from 'src/engine/core-modules/tool/services/secure-http-client.service';
 import { SearchHelpCenterInputZodSchema } from 'src/engine/core-modules/tool/tools/search-help-center-tool/search-help-center-tool.schema';
@@ -66,7 +66,7 @@ export class SearchHelpCenterTool implements Tool {
         result: results,
       };
     } catch (error) {
-      const errorDetail = axios.isAxiosError(error)
+      const errorDetail = isAxiosError(error)
         ? error.response?.data?.message || error.message
         : error instanceof Error
           ? error.message

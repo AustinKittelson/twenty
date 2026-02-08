@@ -1,4 +1,3 @@
-import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -22,7 +21,6 @@ import { MessageParticipantManagerModule } from 'src/modules/messaging/message-p
 
 @Module({
   imports: [
-    HttpModule,
     ObjectMetadataRepositoryModule.forFeature([BlocklistWorkspaceEntity]),
     MessagingCommonModule,
     TypeOrmModule.forFeature([FeatureFlagEntity]),

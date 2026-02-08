@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
-import axios, { type AxiosRequestConfig } from 'axios';
+import { type AxiosRequestConfig, isAxiosError } from 'axios';
 import { isDefined } from 'twenty-shared/utils';
 import { parseDataFromContentType } from 'twenty-shared/workflow';
 
@@ -61,7 +61,7 @@ export class HttpTool implements Tool {
         headers: response.headers as Record<string, string>,
       };
     } catch (error) {
-      if (axios.isAxiosError(error)) {
+      if (isAxiosError(error)) {
         return {
           success: false,
           message: `HTTP ${method} request to ${url} failed`,
