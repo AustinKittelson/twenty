@@ -5,4 +5,5 @@ export enum MultipleRecordsActionKeys {
   MERGE = 'merge-multiple-records',
   DESTROY = 'destroy-multiple-records',
   RESTORE = 'restore-multiple-records',
+  SCRAPE_DOMAINS = 'scrape-domains-multiple-records',
 }

@@ -21,6 +21,8 @@ import { NavigateToNextRecordSingleRecordAction } from '@/action-menu/actions/re
 import { NavigateToPreviousRecordSingleRecordAction } from '@/action-menu/actions/record-actions/single-record/components/NavigateToPreviousRecordSingleRecordAction';
 import { RemoveFromFavoritesSingleRecordAction } from '@/action-menu/actions/record-actions/single-record/components/RemoveFromFavoritesSingleRecordAction';
 import { RestoreSingleRecordAction } from '@/action-menu/actions/record-actions/single-record/components/RestoreSingleRecordAction';
+import { ScrapeDomainSingleRecordAction } from '@/action-menu/actions/record-actions/single-record/components/ScrapeDomainSingleRecordAction';
+import { ScrapeDomainMultipleRecordsAction } from '@/action-menu/actions/record-actions/multiple-records/components/ScrapeDomainMultipleRecordsAction';
 import { CancelRecordPageLayoutSingleRecordAction } from '@/action-menu/actions/record-actions/single-record/record-page-layout-actions/components/CancelRecordPageLayoutSingleRecordAction';
 import { EditRecordPageLayoutSingleRecordAction } from '@/action-menu/actions/record-actions/single-record/record-page-layout-actions/components/EditRecordPageLayoutSingleRecordAction';
 import { SaveRecordPageLayoutSingleRecordAction } from '@/action-menu/actions/record-actions/single-record/record-page-layout-actions/components/SaveRecordPageLayoutSingleRecordAction';
@@ -198,6 +200,24 @@ export const DEFAULT_RECORD_ACTIONS_CONFIG: Record<
     ],
     component: <RestoreSingleRecordAction />,
   },
+  [SingleRecordActionKeys.SCRAPE_DOMAIN]: {
+    type: ActionType.Standard,
+    scope: ActionScope.RecordSelection,
+    key: SingleRecordActionKeys.SCRAPE_DOMAIN,
+    label: msg`Scrape domain`,
+    shortLabel: msg`Scrape`,
+    position: 6,
+    Icon: IconRefresh,
+    accent: 'default',
+    isPinned: false,
+    shouldBeRegistered: ({ objectMetadataItem }) =>
+      objectMetadataItem?.nameSingular === 'company',
+    availableOn: [
+      ActionViewType.SHOW_PAGE,
+      ActionViewType.INDEX_PAGE_SINGLE_RECORD_SELECTION,
+    ],
+    component: <ScrapeDomainSingleRecordAction />,
+  },
   [MultipleRecordsActionKeys.RESTORE]: {
     type: ActionType.Standard,
     scope: ActionScope.RecordSelection,
@@ -223,6 +243,23 @@ export const DEFAULT_RECORD_ACTIONS_CONFIG: Record<
       false,
     availableOn: [ActionViewType.INDEX_PAGE_BULK_SELECTION],
     component: <RestoreMultipleRecordsAction />,
+  },
+  [MultipleRecordsActionKeys.SCRAPE_DOMAINS]: {
+    type: ActionType.Standard,
+    scope: ActionScope.RecordSelection,
+    key: MultipleRecordsActionKeys.SCRAPE_DOMAINS,
+    label: msg`Scrape domains`,
+    shortLabel: msg`Scrape`,
+    position: 7,
+    Icon: IconRefresh,
+    accent: 'default',
+    isPinned: false,
+    shouldBeRegistered: ({ objectMetadataItem, numberOfSelectedRecords }) =>
+      objectMetadataItem?.nameSingular === 'company' &&
+      typeof numberOfSelectedRecords === 'number' &&
+      numberOfSelectedRecords < BACKEND_BATCH_REQUEST_MAX_COUNT,
+    availableOn: [ActionViewType.INDEX_PAGE_BULK_SELECTION],
+    component: <ScrapeDomainMultipleRecordsAction />,
   },
   [SingleRecordActionKeys.DESTROY]: {
     type: ActionType.Standard,
